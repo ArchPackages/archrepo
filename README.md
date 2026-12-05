@@ -78,7 +78,7 @@ For Mattermost Desktop:
 sudo pacman -S mattermost-desktop
 ```
 
-Mattermost Desktop 6.4.0 uses Electron 45. Arch does not package `electron45`
+Mattermost Desktop 6.4.x uses Electron 45. Arch does not package `electron45`
 yet, so this repository provides the prebuilt `electron45-bin` runtime, which
 is installed automatically as `mattermost-desktop`'s dependency.
 
@@ -126,7 +126,7 @@ libwebsockets 5.0.0-1
 libsearpc 2:3.3.0-5
 seafile 9.0.22-2
 seafile-client 9.0.22-1
-mattermost-desktop 6.4.0-2
+mattermost-desktop 6.4.1-1
 electron45-bin 45.3.4-1
 viber 29.4.0.7-1
 signed 0.4.0-1
@@ -146,7 +146,7 @@ Restart the Seafile applet after installing or upgrading it.
 | `brscan5` | 1.7.0_0-1 | SANE scanner driver |
 | `brscan-skey` | 0.3.5_0-1 | Scanner S-KEY tool |
 | `electron45-bin` | 45.3.4-1 | Electron 45 runtime for Mattermost; provides `electron45` |
-| `mattermost-desktop` | 6.4.0-2 | Mattermost Desktop client |
+| `mattermost-desktop` | 6.4.1-1 | Mattermost Desktop client |
 | `viber` | 29.4.0.7-1 | Proprietary Viber desktop client |
 | `signed` | 0.4.0-1 | PDF signing app; built from the `MPavleski/signed` fork |
 
