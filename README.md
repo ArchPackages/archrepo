@@ -30,7 +30,7 @@ Include = /etc/pacman.d/archpackages.conf
 
 The order matters: pacman uses the first repository that contains a package,
 not the one with the highest version. This repository provides
-`libwebsockets` 5.0.0, which must take precedence over the 4.5.8 package in
+`libwebsockets` 5.1.0, which must take precedence over the 4.5.8 package in
 Arch's `[extra]`, and `signed` 0.4.0, which must take precedence over the
 0.3.2 package in Omarchy's `[omarchy]`. Put the `Include` line above both.
 
@@ -122,13 +122,13 @@ pacman -Q mattermost-desktop electron45-bin viber signed
 Expected versions:
 
 ```
-libwebsockets 5.0.0-1
+libwebsockets 5.1.0-1
 libsearpc 2:3.3.0-5
-seafile 9.0.22-2
+seafile 9.0.22-3
 seafile-client 9.0.22-1
 mattermost-desktop 6.4.1-1
 electron45-bin 45.3.4-1
-viber 29.4.0.7-1
+viber 29.7.0.15-1
 signed 0.4.0-1
 ```
 
@@ -138,16 +138,16 @@ Restart the Seafile applet after installing or upgrading it.
 
 | Package | Version | Notes |
 |---|---|---|
-| `libwebsockets` | 5.0.0-1 | Required by Seafile; shadows Arch's 4.5.8 |
+| `libwebsockets` | 5.1.0-1 | Required by Seafile; shadows Arch's 4.5.8 |
 | `libsearpc` | 2:3.3.0-5 | Seafile RPC dependency; ArchPackages fork |
-| `seafile` | 9.0.22-2 | Sync daemon |
+| `seafile` | 9.0.22-3 | Sync daemon |
 | `seafile-client` | 9.0.22-1 | Qt 6 desktop applet |
 | `brother-mfc-l3760cdw` | 3.5.1-4 | LPR/CUPS printer drivers |
 | `brscan5` | 1.7.0_0-1 | SANE scanner driver |
 | `brscan-skey` | 0.3.5_0-1 | Scanner S-KEY tool |
 | `electron45-bin` | 45.3.4-1 | Electron 45 runtime for Mattermost; provides `electron45` |
 | `mattermost-desktop` | 6.4.1-1 | Mattermost Desktop client |
-| `viber` | 29.4.0.7-1 | Proprietary Viber desktop client |
+| `viber` | 29.7.0.15-1 | Proprietary Viber desktop client |
 | `signed` | 0.4.0-1 | PDF signing app; built from the `MPavleski/signed` fork |
 
 The repository is x86_64 only.
