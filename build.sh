@@ -16,7 +16,7 @@ if ! pacman -Syu --noconfirm --needed; then
   pacman-key --populate archlinux
   pacman -Syu --noconfirm --needed
 fi
-pacman -S --noconfirm --needed base-devel git sudo
+pacman -S --noconfirm --needed base-devel git sudo gnupg
 
 if ! id builder >/dev/null 2>&1; then
   useradd -m builder
@@ -32,6 +32,9 @@ build_pkg() {
   local dir="$1"
   echo "==> Building $dir"
   ( cd "$WORK/$dir" && \
+    if compgen -G 'keys/pgp/*.asc' >/dev/null; then
+      sudo -u builder -H gpg --batch --quiet --import keys/pgp/*.asc
+    fi && \
     sudo -u builder -H env PKGDEST="$OUT" \
       makepkg -f -s --noconfirm --noprogressbar )
 }
@@ -72,9 +75,10 @@ install_built 'electron45-bin-*.pkg.tar.zst'
 
 build_pkg src/mattermost-desktop
 
-# viber and signed are independent of the local packages above.
+# viber, signed and strongswan are independent of the local packages above.
 build_pkg src/viber
 build_pkg src/signed
+build_pkg src/strongswan
 
 echo '==> Collecting packages'
 find "$OUT" -maxdepth 1 -type f -name '*.pkg.tar.zst' \

@@ -86,6 +86,13 @@ jobs:
           ref: main
           path: src/signed
 
+      - name: Checkout strongswan
+        uses: actions/checkout@v4
+        with:
+          repository: ArchPackages/strongswan
+          ref: main
+          path: src/strongswan
+
       - name: Build in Arch Linux container
         run: |
           docker run --rm \

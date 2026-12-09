@@ -2,7 +2,8 @@
 
 A small, signed pacman repository for Arch Linux (x86_64), built from the
 ArchPackages package forks (Seafile, Brother, Mattermost Desktop, the Electron
-45 runtime, Viber and Signed) by GitHub Actions and published on GitHub Pages.
+45 runtime, Viber, Signed and strongSwan) by GitHub Actions and published on
+GitHub Pages.
 
 - **Repository URL:** `https://archpackages.github.io/archrepo/$arch`
 - **Source:** <https://github.com/ArchPackages/archrepo>
@@ -31,8 +32,10 @@ Include = /etc/pacman.d/archpackages.conf
 The order matters: pacman uses the first repository that contains a package,
 not the one with the highest version. This repository provides
 `libwebsockets` 5.1.0, which must take precedence over the 4.5.8 package in
-Arch's `[extra]`, and `signed` 0.4.0, which must take precedence over the
-0.3.2 package in Omarchy's `[omarchy]`. Put the `Include` line above both.
+Arch's `[extra]`, `strongswan` 6.2.0-2, which must take precedence over the
+6.2.0-1 package in `[extra]` to keep IKEv1 enabled, and `signed` 0.4.0, which
+must take precedence over the 0.3.2 package in Omarchy's `[omarchy]`. Put the
+`Include` line above both.
 
 `/etc/pacman.conf` is owned by the `pacman` package and may be replaced or
 produce a `.pacnew` on updates. Keeping the repository in
@@ -100,6 +103,15 @@ sudo pacman -S signed
 Signed's recipe comes from Omarchy's package repository but builds the
 <https://github.com/MPavleski/signed> fork rather than `omacom/signed`.
 
+For strongSwan with IKEv1 support:
+
+```bash
+sudo pacman -S strongswan
+```
+
+This build enables IKEv1, which Arch's package disables; it is still needed by
+L2TP/IPsec VPN servers and clients that have not moved to IKEv2.
+
 If Omarchy's `[omarchy]` repository is also enabled, `[archpackages]` must be
 listed first in `/etc/pacman.conf`. Pacman uses the first repository that
 contains a package, so with `[omarchy]` first it keeps `signed 0.3.2-4` and
@@ -116,7 +128,7 @@ sudo pacman -Syy
 
 ```bash
 pacman -Q seafile seafile-client libwebsockets libsearpc
-pacman -Q mattermost-desktop electron45-bin viber signed
+pacman -Q mattermost-desktop electron45-bin viber signed strongswan
 ```
 
 Expected versions:
@@ -130,6 +142,7 @@ mattermost-desktop 6.4.1-1
 electron45-bin 45.3.4-1
 viber 29.7.0.15-1
 signed 0.4.0-1
+strongswan 6.2.0-2
 ```
 
 Restart the Seafile applet after installing or upgrading it.
@@ -149,6 +162,7 @@ Restart the Seafile applet after installing or upgrading it.
 | `mattermost-desktop` | 6.4.1-1 | Mattermost Desktop client |
 | `viber` | 29.7.0.15-1 | Proprietary Viber desktop client |
 | `signed` | 0.4.0-1 | PDF signing app; built from the `MPavleski/signed` fork |
+| `strongswan` | 6.2.0-2 | IPsec; IKEv1 enabled, shadows Arch's 6.2.0-1 |
 
 The repository is x86_64 only.
 
@@ -183,14 +197,17 @@ or use **Actions → build-pacman-repo → Run workflow** on GitHub. Pushing to
 - `.github/workflows/build.yml` has three stages:
   - `build`: checks out the package repos and runs `build.sh` inside an
     `archlinux:base-devel` Docker container, producing unsigned packages.
+  - Packaging PGP keys in each package's `keys/pgp/` directory are imported
+    into the builder keyring before `makepkg`, so signed upstream tarballs are
+    verified rather than skipped.
   - `sign`: runs in the GitHub `signing` environment, imports the private key
     in a throwaway container, signs every package and the pacman database,
     exports the public key, and generates the index page.
   - `deploy`: publishes `repo/` through GitHub Pages.
 - Build order is `libwebsockets` → `libsearpc` → `seafile` →
   `seafile-client` → Brother packages → `electron45-bin` →
-  `mattermost-desktop` → `viber` → `signed`, installing local packages before
-  their dependents.
+  `mattermost-desktop` → `viber` → `signed` → `strongswan`, installing local
+  packages before their dependents.
 - Debug packages are excluded from the published repository.
 
 Package sources:
@@ -211,6 +228,10 @@ Package sources:
   (recipe forked from
   <https://github.com/omacom/omarchy-pkgs/tree/master/pkgbuilds/signed>;
   source is <https://github.com/MPavleski/signed>)
+- <https://github.com/ArchPackages/strongswan>
+  (forked from
+  <https://gitlab.archlinux.org/archlinux/packaging/packages/strongswan>;
+  IKEv1 enabled)
 
 ## Troubleshooting
 
