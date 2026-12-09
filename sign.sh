@@ -121,9 +121,9 @@ sudo pacman-key --add archpackages.asc
 sudo pacman-key --lsign-key $FPR</pre>
 <p>Key fingerprint: <code>$FPR</code></p>
 <p>Then run <code>sudo pacman -Syu</code>.</p>
-<p>Packages: libwebsockets 5.0.0, libsearpc, seafile, seafile-client,
+<p>Packages: libwebsockets 5.1.0, libsearpc, seafile, seafile-client,
 brother-mfc-l3760cdw, brscan5, brscan-skey, electron45-bin,
-mattermost-desktop, viber, signed.</p>
+mattermost-desktop, viber, signed, strongswan.</p>
 <p>Built or repackaged by GitHub Actions from the
 <a href="https://github.com/ArchPackages">ArchPackages</a> repos.</p>
 </body>
