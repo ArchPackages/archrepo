@@ -138,7 +138,7 @@ libwebsockets 5.1.0-1
 libsearpc 2:3.3.0-5
 seafile 9.0.22-3
 seafile-client 9.0.22-1
-mattermost-desktop 6.4.1-1
+mattermost-desktop 6.4.2-1
 electron45-bin 45.3.4-1
 viber 29.7.0.15-1
 signed 0.4.0-1
@@ -159,7 +159,7 @@ Restart the Seafile applet after installing or upgrading it.
 | `brscan5` | 1.7.0_0-1 | SANE scanner driver |
 | `brscan-skey` | 0.3.5_0-1 | Scanner S-KEY tool |
 | `electron45-bin` | 45.3.4-1 | Electron 45 runtime for Mattermost; provides `electron45` |
-| `mattermost-desktop` | 6.4.1-1 | Mattermost Desktop client |
+| `mattermost-desktop` | 6.4.2-1 | Mattermost Desktop client |
 | `viber` | 29.7.0.15-1 | Proprietary Viber desktop client |
 | `signed` | 0.4.0-1 | PDF signing app; built from the `MPavleski/signed` fork |
 | `strongswan` | 6.2.0-2 | IPsec; IKEv1 enabled, shadows Arch's 6.2.0-1 |
@@ -208,6 +208,12 @@ or use **Actions → build-pacman-repo → Run workflow** on GitHub. Pushing to
   `seafile-client` → Brother packages → `electron45-bin` →
   `mattermost-desktop` → `viber` → `signed` → `strongswan`, installing local
   packages before their dependents.
+- Builds are differential. Package outputs and per-package fingerprints are
+  cached across workflow runs (`repo/x86_64` and `state` in the Actions cache).
+  A package is rebuilt only when its packaging source tree, `build.sh`, or a
+  local dependency changes; unchanged packages are reused, including on a cold
+  cache where matching versions are seeded from the currently published
+  repository. Local dependents are rebuilt when their dependency changes.
 - Debug packages are excluded from the published repository.
 
 Package sources:

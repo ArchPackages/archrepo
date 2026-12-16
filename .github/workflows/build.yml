@@ -93,6 +93,52 @@ jobs:
           ref: main
           path: src/strongswan
 
+      - name: Compute build cache key
+        id: cache_key
+        run: |
+          {
+            sha256sum build.sh .github/workflows/build.yml
+            for repo in libwebsockets libsearpc seafile seafile-client brother \
+                        electron45-bin mattermost-desktop viber signed strongswan; do
+              printf '%s ' "$repo"
+              git -C "src/$repo" rev-parse HEAD
+            done
+          } | sha256sum | awk '{print "hash="$1}' >> "$GITHUB_OUTPUT"
+
+      - name: Restore build cache
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            repo/x86_64
+            state
+          key: archrepo-packages-v1-${{ steps.cache_key.outputs.hash }}
+          restore-keys: |
+            archrepo-packages-v1-
+
+      - name: Seed unchanged packages from published repository
+        run: |
+          set -euo pipefail
+          mkdir -p repo/x86_64
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          base="https://archpackages.github.io/archrepo/x86_64"
+          if curl -fsSL --retry 3 "$base/archpackages.db" -o "$tmp/archpackages.db"; then
+            mkdir -p "$tmp/db"
+            tar -xzf "$tmp/archpackages.db" -C "$tmp/db"
+            while IFS= read -r filename; do
+              [[ -n "$filename" && "$filename" != *-debug-* ]] || continue
+              if [[ ! -f "repo/x86_64/$filename" ]]; then
+                echo "==> Downloading existing package $filename"
+                curl -fsSL --retry 3 "$base/$filename" \
+                  -o "repo/x86_64/$filename.tmp"
+                mv "repo/x86_64/$filename.tmp" "repo/x86_64/$filename"
+              fi
+            done < <(awk '/^%FILENAME%$/ {getline; print}' "$tmp"/db/*/desc)
+          else
+            echo "Published database unavailable; building from scratch"
+          fi
+
       - name: Build in Arch Linux container
         run: |
           docker run --rm \
@@ -100,6 +146,15 @@ jobs:
             --workdir /work \
             archlinux:base-devel \
             bash build.sh
+
+      - name: Save build cache
+        if: success() && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            repo/x86_64
+            state
+          key: archrepo-packages-v1-${{ steps.cache_key.outputs.hash }}
 
       - name: Upload unsigned packages
         uses: actions/upload-artifact@v4
