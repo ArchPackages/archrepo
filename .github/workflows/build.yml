@@ -93,13 +93,28 @@ jobs:
           ref: main
           path: src/strongswan
 
+      - name: Checkout pa-dlna packages
+        uses: actions/checkout@v4
+        with:
+          repository: ArchPackages/pa-dlna
+          ref: main
+          path: src/pa-dlna
+
+      - name: Checkout pipewire-raop
+        uses: actions/checkout@v4
+        with:
+          repository: ArchPackages/pipewire-raop
+          ref: main
+          path: src/pipewire-raop
+
       - name: Compute build cache key
         id: cache_key
         run: |
           {
             sha256sum build.sh .github/workflows/build.yml
             for repo in libwebsockets libsearpc seafile seafile-client brother \
-                        electron45-bin mattermost-desktop viber signed strongswan; do
+                        electron45-bin mattermost-desktop viber signed strongswan \
+                        pa-dlna pipewire-raop; do
               printf '%s ' "$repo"
               git -C "src/$repo" rev-parse HEAD
             done

@@ -123,7 +123,8 @@ sudo pacman-key --lsign-key $FPR</pre>
 <p>Then run <code>sudo pacman -Syu</code>.</p>
 <p>Packages: libwebsockets 5.1.0, libsearpc, seafile, seafile-client,
 brother-mfc-l3760cdw, brscan5, brscan-skey, electron45-bin,
-mattermost-desktop, viber, signed, strongswan.</p>
+mattermost-desktop, viber, signed, strongswan, python-libpulse, pa-dlna,
+pulseaudio-dlna, pipewire-raop.</p>
 <p>Built or repackaged by GitHub Actions from the
 <a href="https://github.com/ArchPackages">ArchPackages</a> repos.</p>
 </body>

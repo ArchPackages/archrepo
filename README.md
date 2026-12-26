@@ -2,7 +2,8 @@
 
 A small, signed pacman repository for Arch Linux (x86_64), built from the
 ArchPackages package forks (Seafile, Brother, Mattermost Desktop, the Electron
-45 runtime, Viber, Signed and strongSwan) by GitHub Actions and published on
+45 runtime, Viber, Signed, strongSwan, the pa-dlna/PipeWire DLNA stack and the
+standalone PipeWire RAOP/AirPlay modules) by GitHub Actions and published on
 GitHub Pages.
 
 - **Repository URL:** `https://archpackages.github.io/archrepo/$arch`
@@ -112,6 +113,22 @@ sudo pacman -S strongswan
 This build enables IKEv1, which Arch's package disables; it is still needed by
 L2TP/IPsec VPN servers and clients that have not moved to IKEv2.
 
+For AirPlay and DLNA receivers (for example the Yamaha R-N303D):
+
+```bash
+sudo pacman -S python-libpulse pa-dlna pulseaudio-dlna pipewire-raop
+```
+
+`python-libpulse`, `pa-dlna` and `pulseaudio-dlna` forward PipeWire/PulseAudio
+streams to DLNA renderers and ship the `pulseaudio-dlna.service` user unit
+(see <https://github.com/ArchPackages/pa-dlna>). `pipewire-raop` provides the
+`libpipewire-module-raop-discover` and `libpipewire-module-raop-sink` AirPlay
+modules built for PipeWire 1:1.6.12-1 (see
+<https://github.com/ArchPackages/pipewire-raop>). `pipewire-raop` conflicts
+with Arch's `pipewire-zeroconf`, which ships the same modules; install only one
+of them. When Arch updates PipeWire, the pinned `pipewire-raop` package must be
+rebuilt for the new version or `pipewire-zeroconf` used instead.
+
 If Omarchy's `[omarchy]` repository is also enabled, `[archpackages]` must be
 listed first in `/etc/pacman.conf`. Pacman uses the first repository that
 contains a package, so with `[omarchy]` first it keeps `signed 0.3.2-4` and
@@ -129,6 +146,7 @@ sudo pacman -Syy
 ```bash
 pacman -Q seafile seafile-client libwebsockets libsearpc
 pacman -Q mattermost-desktop electron45-bin viber signed strongswan
+pacman -Q python-libpulse pa-dlna pulseaudio-dlna pipewire-raop
 ```
 
 Expected versions:
@@ -143,6 +161,10 @@ electron45-bin 45.3.4-1
 viber 29.7.0.15-1
 signed 0.4.0-1
 strongswan 6.2.0-2
+python-libpulse 0.7.1-2
+pa-dlna 1.2.1-2
+pulseaudio-dlna 1-3
+pipewire-raop 1.6.12-1
 ```
 
 Restart the Seafile applet after installing or upgrading it.
@@ -163,6 +185,10 @@ Restart the Seafile applet after installing or upgrading it.
 | `viber` | 29.7.0.15-1 | Proprietary Viber desktop client |
 | `signed` | 0.4.0-1 | PDF signing app; built from the `MPavleski/signed` fork |
 | `strongswan` | 6.2.0-2 | IPsec; IKEv1 enabled, shadows Arch's 6.2.0-1 |
+| `python-libpulse` | 0.7.1-2 | Asyncio/ctypes `libpulse` binding used by `pa-dlna` |
+| `pa-dlna` | 1.2.1-2 | PipeWire/PulseAudio to DLNA renderer bridge |
+| `pulseaudio-dlna` | 1-3 | Metapackage shipping `pulseaudio-dlna.service` |
+| `pipewire-raop` | 1.6.12-1 | RAOP/AirPlay modules for PipeWire 1:1.6.12-1; conflicts with `pipewire-zeroconf` |
 
 The repository is x86_64 only.
 
@@ -206,8 +232,12 @@ or use **Actions → build-pacman-repo → Run workflow** on GitHub. Pushing to
   - `deploy`: publishes `repo/` through GitHub Pages.
 - Build order is `libwebsockets` → `libsearpc` → `seafile` →
   `seafile-client` → Brother packages → `electron45-bin` →
-  `mattermost-desktop` → `viber` → `signed` → `strongswan`, installing local
-  packages before their dependents.
+  `mattermost-desktop` → `viber` → `signed` → `strongswan` →
+  `python-libpulse` → `pa-dlna` → `pulseaudio-dlna` → `pipewire-raop`,
+  installing local packages before their dependents.
+- `pipewire-raop` is built from the upstream PipeWire tag matching the
+  container's `pipewire=1:1.6.12-1` and pins that exact dependency; it must be
+  bumped together with PipeWire (or replaced by `pipewire-zeroconf`).
 - Builds are differential. Package outputs and per-package fingerprints are
   cached across workflow runs (`repo/x86_64` and `state` in the Actions cache).
   A package is rebuilt only when its packaging source tree, `build.sh`, or a
@@ -238,6 +268,11 @@ Package sources:
   (forked from
   <https://gitlab.archlinux.org/archlinux/packaging/packages/strongswan>;
   IKEv1 enabled)
+- <https://github.com/ArchPackages/pa-dlna>
+  (AUR packaging forks of `python-libpulse`, `pa-dlna` and `pulseaudio-dlna`)
+- <https://github.com/ArchPackages/pipewire-raop>
+  (standalone RAOP/AirPlay modules built from the upstream PipeWire 1.6.12
+  tag; conflicts with `pipewire-zeroconf`)
 
 ## Troubleshooting
 

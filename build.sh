@@ -225,7 +225,8 @@ process_unit() {
 
 # Dependency order matters: libsearpc and libwebsockets must be installed
 # before seafile, seafile-client needs local seafile, brscan-skey needs local
-# brscan5, and mattermost-desktop needs the local electron45-bin provider.
+# brscan5, mattermost-desktop needs the local electron45-bin provider, and
+# pa-dlna needs the local python-libpulse package.
 process_unit libwebsockets       src/libwebsockets                   yes ''
 process_unit libsearpc           src/libsearpc                       yes ''
 process_unit seafile             src/seafile                         yes 'libwebsockets libsearpc'
@@ -238,6 +239,10 @@ process_unit mattermost-desktop  src/mattermost-desktop              no  'electr
 process_unit viber               src/viber                           no  ''
 process_unit signed              src/signed                          no  ''
 process_unit strongswan          src/strongswan                      no  ''
+process_unit python-libpulse     src/pa-dlna/python-libpulse         yes ''
+process_unit pa-dlna             src/pa-dlna/pa-dlna                 yes 'python-libpulse'
+process_unit pulseaudio-dlna     src/pa-dlna/pulseaudio-dlna         no  'pa-dlna python-libpulse'
+process_unit pipewire-raop       src/pipewire-raop                   no  ''
 
 echo '==> Pruning stale packages'
 declare -A KEEP=()
