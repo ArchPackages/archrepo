@@ -132,7 +132,7 @@ rebuilt for the new version or `pipewire-zeroconf` used instead.
 If Omarchy's `[omarchy]` repository is also enabled, `[archpackages]` must be
 listed first in `/etc/pacman.conf`. Pacman uses the first repository that
 contains a package, so with `[omarchy]` first it keeps `signed 0.3.2-4` and
-never offers `0.4.0-1` from this repository.
+never offers `0.4.0-2` from this repository.
 
 If pacman cannot find the `archpackages` database, refresh the sync databases
 once:
@@ -159,7 +159,7 @@ seafile-client 9.0.22-1
 mattermost-desktop 6.4.3-1
 electron45-bin 45.3.4-1
 viber 29.7.0.15-1
-signed 0.4.0-1
+signed 0.4.0-2
 strongswan 6.2.0-2
 python-libpulse 0.7.1-2
 pa-dlna 1.2.1-2
@@ -183,7 +183,7 @@ Restart the Seafile applet after installing or upgrading it.
 | `electron45-bin` | 45.3.4-1 | Electron 45 runtime for Mattermost; provides `electron45` |
 | `mattermost-desktop` | 6.4.3-1 | Mattermost Desktop client |
 | `viber` | 29.7.0.15-1 | Proprietary Viber desktop client |
-| `signed` | 0.4.0-1 | PDF signing app; built from the `MPavleski/signed` fork |
+| `signed` | 0.4.0-2 | PDF signing app; built from the `MPavleski/signed` fork |
 | `strongswan` | 6.2.0-2 | IPsec; IKEv1 enabled, shadows Arch's 6.2.0-1 |
 | `python-libpulse` | 0.7.1-2 | Asyncio/ctypes `libpulse` binding used by `pa-dlna` |
 | `pa-dlna` | 1.2.1-2 | PipeWire/PulseAudio to DLNA renderer bridge |
