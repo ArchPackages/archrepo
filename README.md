@@ -2,9 +2,9 @@
 
 A small, signed pacman repository for Arch Linux (x86_64), built from the
 ArchPackages package forks (Seafile, Brother, Mattermost Desktop, the Electron
-45 runtime, Viber, Signed, strongSwan, the pa-dlna/PipeWire DLNA stack and the
-standalone PipeWire RAOP/AirPlay modules) by GitHub Actions and published on
-GitHub Pages.
+45 runtime, Viber, Signed, strongSwan, Wazuh Agent, the pa-dlna/PipeWire DLNA
+stack and the standalone PipeWire RAOP/AirPlay modules) by GitHub Actions and
+published on GitHub Pages.
 
 - **Repository URL:** `https://archpackages.github.io/archrepo/$arch`
 - **Source:** <https://github.com/ArchPackages/archrepo>
@@ -113,6 +113,20 @@ sudo pacman -S strongswan
 This build enables IKEv1, which Arch's package disables; it is still needed by
 L2TP/IPsec VPN servers and clients that have not moved to IKEv2.
 
+For the Wazuh agent:
+
+```bash
+sudo pacman -S wazuh-agent
+```
+
+`wazuh-agent` 5.0.0 is repackaged from the official Wazuh RPM, adapted for
+systemd and Arch Linux using the AUR `wazuh-agent-5` packaging (see
+<https://github.com/ArchPackages/wazuh-agent>). It conflicts with
+`wazuh-manager`, and a 5.0 agent requires a Wazuh 5.0 manager. After
+installing, set the manager endpoint in `/var/ossec/etc/ossec.conf` and put an
+enrollment token in `/var/ossec/etc/enrollment_token` (root:root, `0600`)
+before the first start, then enable `wazuh-agent.service`.
+
 For AirPlay and DLNA receivers (for example the Yamaha R-N303D):
 
 ```bash
@@ -145,7 +159,7 @@ sudo pacman -Syy
 
 ```bash
 pacman -Q seafile seafile-client libwebsockets libsearpc
-pacman -Q mattermost-desktop electron45-bin viber signed strongswan
+pacman -Q mattermost-desktop electron45-bin viber signed strongswan wazuh-agent
 pacman -Q python-libpulse pa-dlna pulseaudio-dlna pipewire-raop
 ```
 
@@ -161,6 +175,7 @@ electron45-bin 45.3.4-1
 viber 29.7.0.15-1
 signed 0.4.0-2
 strongswan 6.2.0-2
+wazuh-agent 5.0.0-1
 python-libpulse 0.7.1-2
 pa-dlna 1.2.1-2
 pulseaudio-dlna 1-3
@@ -185,6 +200,7 @@ Restart the Seafile applet after installing or upgrading it.
 | `viber` | 29.7.0.15-1 | Proprietary Viber desktop client |
 | `signed` | 0.4.0-2 | PDF signing app; built from the `MPavleski/signed` fork |
 | `strongswan` | 6.2.0-2 | IPsec; IKEv1 enabled, shadows Arch's 6.2.0-1 |
+| `wazuh-agent` | 5.0.0-1 | Wazuh 5.0 agent repackaged from the official RPM; conflicts with `wazuh-manager` |
 | `python-libpulse` | 0.7.1-2 | Asyncio/ctypes `libpulse` binding used by `pa-dlna` |
 | `pa-dlna` | 1.2.1-2 | PipeWire/PulseAudio to DLNA renderer bridge |
 | `pulseaudio-dlna` | 1-3 | Metapackage shipping `pulseaudio-dlna.service` |
@@ -233,8 +249,8 @@ or use **Actions → build-pacman-repo → Run workflow** on GitHub. Pushing to
 - Build order is `libwebsockets` → `libsearpc` → `seafile` →
   `seafile-client` → Brother packages → `electron45-bin` →
   `mattermost-desktop` → `viber` → `signed` → `strongswan` →
-  `python-libpulse` → `pa-dlna` → `pulseaudio-dlna` → `pipewire-raop`,
-  installing local packages before their dependents.
+  `python-libpulse` → `pa-dlna` → `pulseaudio-dlna` → `pipewire-raop` →
+  `wazuh-agent`, installing local packages before their dependents.
 - `pipewire-raop` is built from the upstream PipeWire tag matching the
   container's `pipewire=1:1.6.12-1` and pins that exact dependency; it must be
   bumped together with PipeWire (or replaced by `pipewire-zeroconf`).
@@ -273,6 +289,9 @@ Package sources:
 - <https://github.com/ArchPackages/pipewire-raop>
   (standalone RAOP/AirPlay modules built from the upstream PipeWire 1.6.12
   tag; conflicts with `pipewire-zeroconf`)
+- <https://github.com/ArchPackages/wazuh-agent>
+  (repackaged from the official Wazuh 5.x RPM; packaging based on AUR
+  `wazuh-agent-5`)
 
 ## Troubleshooting
 

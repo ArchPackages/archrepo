@@ -107,6 +107,13 @@ jobs:
           ref: main
           path: src/pipewire-raop
 
+      - name: Checkout wazuh-agent
+        uses: actions/checkout@v4
+        with:
+          repository: ArchPackages/wazuh-agent
+          ref: main
+          path: src/wazuh-agent
+
       - name: Compute build cache key
         id: cache_key
         run: |
@@ -114,7 +121,7 @@ jobs:
             sha256sum build.sh .github/workflows/build.yml
             for repo in libwebsockets libsearpc seafile seafile-client brother \
                         electron45-bin mattermost-desktop viber signed strongswan \
-                        pa-dlna pipewire-raop; do
+                        pa-dlna pipewire-raop wazuh-agent; do
               printf '%s ' "$repo"
               git -C "src/$repo" rev-parse HEAD
             done

@@ -243,6 +243,7 @@ process_unit python-libpulse     src/pa-dlna/python-libpulse         yes ''
 process_unit pa-dlna             src/pa-dlna/pa-dlna                 yes 'python-libpulse'
 process_unit pulseaudio-dlna     src/pa-dlna/pulseaudio-dlna         no  'pa-dlna python-libpulse'
 process_unit pipewire-raop       src/pipewire-raop                   no  ''
+process_unit wazuh-agent         src/wazuh-agent                     no  ''
 
 echo '==> Pruning stale packages'
 declare -A KEEP=()
